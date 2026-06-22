@@ -1,0 +1,572 @@
+/* ScanBarcodeView.css - Barcode Scan Simulator Stylesheet */
+
+.scan-barcode-container {
+  width: 100%;
+}
+
+.scan-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .scan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scan-main-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 500px;
+  position: relative;
+}
+
+.scan-main-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1.25rem;
+}
+
+.scan-main-header h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.scan-main-header p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+/* Alert Toast */
+.scan-alert-toast {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  background-color: var(--accent-primary);
+  color: var(--accent-text);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-glow);
+  z-index: 10;
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.scan-alert-toast svg {
+  width: 14px;
+  height: 14px;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scanner Viewport */
+.scanner-viewport-box {
+  background-color: #0b0c10;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  height: 280px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+  transition: all 0.3s ease;
+}
+
+.scanner-viewport-box.scanning {
+  border-color: var(--accent-primary);
+  box-shadow: inset 0 0 25px rgba(194, 255, 56, 0.1), var(--accent-primary-glow);
+}
+
+/* Viewfinder Target corners */
+.corner-target {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: var(--text-muted);
+  border-style: solid;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.scanner-viewport-box.scanning .corner-target {
+  border-color: var(--accent-primary);
+}
+
+.top-left {
+  top: 1.25rem;
+  left: 1.25rem;
+  border-width: 3px 0 0 3px;
+}
+
+.top-right {
+  top: 1.25rem;
+  right: 1.25rem;
+  border-width: 3px 3px 0 0;
+}
+
+.bottom-left {
+  bottom: 1.25rem;
+  left: 1.25rem;
+  border-width: 0 0 3px 3px;
+}
+
+.bottom-right {
+  bottom: 1.25rem;
+  right: 1.25rem;
+  border-width: 0 3px 3px 0;
+}
+
+/* Moving Laser scan line animation */
+.scan-laser-line {
+  position: absolute;
+  top: 0;
+  left: 5%;
+  width: 90%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--color-danger), var(--color-danger), transparent);
+  box-shadow: 0 0 12px var(--color-danger), 0 0 4px var(--color-danger);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scanner-viewport-box.scanning .scan-laser-line {
+  opacity: 1;
+  animation: scanLaser 2s infinite linear;
+}
+
+@keyframes scanLaser {
+  0% { top: 1.5rem; }
+  50% { top: calc(100% - 1.5rem); }
+  100% { top: 1.5rem; }
+}
+
+.scanner-viewport-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--text-secondary);
+  gap: 0.5rem;
+}
+
+.overlay-idle-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.overlay-idle-msg svg {
+  width: 44px;
+  height: 44px;
+  color: var(--text-muted);
+}
+
+.overlay-idle-msg span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.overlay-msg-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.overlay-msg-box span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s infinite linear;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Simulated beep feedback animations */
+.beep-sound-wave {
+  position: absolute;
+  color: var(--accent-primary);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  filter: drop-shadow(0 0 5px var(--accent-primary));
+  animation: beepText 0.3s ease-out forwards;
+}
+
+@keyframes beepText {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.beep-flash {
+  animation: flashScreen 0.25s ease-out;
+}
+
+@keyframes flashScreen {
+  0% { background-color: rgba(255, 255, 255, 0.15); }
+  100% { background-color: #0b0c10; }
+}
+
+/* Controls block */
+.scanner-control-bar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.simulate-scan-btn {
+  height: 38px;
+  white-space: nowrap;
+}
+
+.manual-scan-form {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 280px;
+}
+
+.scanner-input {
+  height: 38px;
+}
+
+.scan-submit-btn {
+  height: 38px;
+  padding: 0 1.25rem;
+}
+
+/* Scan Error Card */
+.scan-error-card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.scan-error-card svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Matched Product Output Panel Card */
+.scanned-product-result-card {
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  box-shadow: var(--shadow-sm);
+  animation: cardPulse 0.4s ease;
+}
+
+@keyframes cardPulse {
+  0% { transform: scale(0.98); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.product-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.85rem;
+}
+
+.product-avatar {
+  width: 38px;
+  height: 38px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--accent-primary);
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.product-header-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.product-header-info h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.product-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.product-price-display {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+/* Badges */
+.scanned-product-result-card .status-badge {
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: inline-flex;
+}
+
+.scanned-product-result-card .status-badge.in-stock {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
+
+.scanned-product-result-card .status-badge.low-stock {
+  background-color: rgba(245, 158, 11, 0.12);
+  color: var(--color-warning);
+}
+
+.scanned-product-result-card .status-badge.out-of-stock {
+  background-color: rgba(239, 68, 68, 0.12);
+  color: var(--color-danger);
+}
+
+.product-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.details-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.det-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.det-val {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.font-mono {
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.product-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.85rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cart-action-btn {
+  font-size: 0.8rem;
+  padding: 0.55rem 1.25rem;
+  font-weight: 800;
+}
+
+/* Stock adjustment layout */
+.stock-adjustment-block {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  height: 32px;
+}
+
+.adjust-btn {
+  background-color: transparent;
+  border: none;
+  color: var(--text-secondary);
+  width: 30px;
+  height: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.adjust-btn:hover {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.adjust-qty-num {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  padding: 0 0.75rem;
+  border-left: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+}
+
+/* Right Pane: Scan Logs */
+.scan-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-height: 650px;
+  overflow-y: auto;
+}
+
+.scan-history-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.85rem;
+}
+
+.scan-history-header h3 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.scan-history-header p {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.logs-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  gap: 0.75rem;
+}
+
+.log-time-block {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.log-time {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.log-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.log-status-dot.success {
+  background-color: var(--color-success);
+}
+
+.log-status-dot.failed {
+  background-color: var(--color-danger);
+}
+
+.log-details-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.log-product {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.log-barcode {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 550;
+}
+
+.log-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.15rem 0.35rem;
+  border-radius: var(--radius-sm);
+}
+
+.log-badge.success {
+  background-color: rgba(16, 185, 129, 0.08);
+  color: var(--color-success);
+}
+
+.log-badge.failed {
+  background-color: rgba(239, 68, 68, 0.08);
+  color: var(--color-danger);
+}
